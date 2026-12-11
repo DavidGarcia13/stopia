@@ -2,11 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// PROVISÓRIO: publicado em https://davidgarcia13.github.io/stopia/
-// Quando o domínio próprio estiver configurado (public/CNAME), troque para:
-//   site: 'https://stopia.com.br'  (seu domínio)   e   base: '/'
+// Publicado em https://stopia.com.br (GitHub Pages com domínio próprio — ver public/CNAME).
 export default defineConfig({
-  site: 'https://davidgarcia13.github.io',
-  base: '/stopia',
+  site: 'https://stopia.com.br',
+  base: '/',
   integrations: [sitemap()],
 });
