@@ -33,7 +33,7 @@ const perspectiva = defineCollection({
     titulo: z.string(),
     descricao: z.string(),
     data: z.coerce.date(),
-    autor: z.string().default('STOPIA'),
+    autor: z.string().default('David Garcia'),
     capa: z.string().optional(),
     rascunho: z.boolean().default(false),
   }),

@@ -26,12 +26,34 @@ export const SITE = {
   },
 };
 
+// Quem está por trás do STOPIA
+export const AUTOR = {
+  nome: 'David Garcia',
+  titulo: 'Engenheiro de dados · Especialista em IA aplicada',
+  local: 'Goiânia, GO',
+  bioCurta:
+    'Engenheiro de dados e especialista em Inteligência Artificial Aplicada. Conhece por dentro como os modelos são construídos — e justamente por isso defende que eles precisam de regras.',
+  formacao: [
+    { curso: 'Especialização em Inteligência Artificial Aplicada', inst: 'IFG' },
+    { curso: 'Especialização em Banco de Dados com Big Data', inst: 'UFG' },
+    { curso: 'Pós-graduação em Sistemas de Informação', inst: 'FAVENI' },
+    { curso: 'Graduação em Análise e Desenvolvimento de Sistemas', inst: 'IF Goiano' },
+  ],
+  links: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/david-garcia-931196a7/' },
+    { label: 'Site pessoal', href: 'https://plugadosdev.com.br/' },
+    { label: 'GitHub', href: 'https://github.com/DavidGarcia13' },
+    { label: 'Currículo Lattes', href: 'http://lattes.cnpq.br/5984559438351379' },
+  ],
+};
+
 export const NAV = [
   { href: '/#manifesto', label: 'Manifesto' },
   { href: '/noticias/', label: 'Notícias' },
   { href: '/substituido/', label: 'Fui substituído' },
   { href: '/perspectiva/', label: 'Perspectiva' },
   { href: '/podcast/', label: 'Podcast' },
+  { href: '/sobre/', label: 'Quem sou' },
 ];
 
 export const CTA = { href: '/participe/', label: 'Participe' };

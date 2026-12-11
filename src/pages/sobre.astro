@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import foto from '../assets/david-garcia.jpg';
+import { AUTOR, SITE } from '../site';
+import { link } from '../utils';
+
+const pessoa = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: AUTOR.nome,
+  jobTitle: 'Engenheiro de dados',
+  description: AUTOR.bioCurta,
+  url: new URL('/sobre/', Astro.site).href,
+  address: { '@type': 'PostalAddress', addressLocality: 'Goiânia', addressRegion: 'GO', addressCountry: 'BR' },
+  knowsAbout: ['Inteligência artificial', 'Engenharia de dados', 'Banco de dados', 'Big Data', 'Regulação de IA'],
+  alumniOf: ['Instituto Federal de Goiás', 'Universidade Federal de Goiás', 'Instituto Federal Goiano'],
+  sameAs: AUTOR.links.map((l) => l.href),
+};
+
+const motivos = [
+  { t: 'Eu construo com IA', d: 'Trabalho com dados e modelos no dia a dia. Sei como eles são treinados, avaliados e colocados em produção — e o que fica de fora dessas etapas.' },
+  { t: 'Eu sei onde eles erram', d: 'Modelos herdam os vieses dos dados, “alucinam” com confiança e falham de forma silenciosa. Quem desenvolve sabe que isso não é exceção: é característica.' },
+  { t: 'Não sou contra a tecnologia', d: 'Defender regras para a IA não é medo do progresso. É exigir o mesmo que já exigimos de remédios, carros e aviões: testes, limites e responsáveis.' },
+];
+---
+<Base title="Quem sou" description={`${AUTOR.nome} — ${AUTOR.titulo}. Quem está por trás do ${SITE.nome}.`}>
+  <script type="application/ld+json" set:html={JSON.stringify(pessoa)} />
+
+  <section class="page-hero container sobre-hero">
+    <div class="texto">
+      <div class="eyebrow">quem está por trás</div>
+      <h1>{AUTOR.nome}</h1>
+      <p class="mono cargo">{AUTOR.titulo}</p>
+      <p class="lead">
+        Eu não falo de inteligência artificial de fora. Trabalho com dados e modelos, estudei IA a fundo e entendo como esses sistemas
+        funcionam por dentro. <strong>É justamente por conhecer a tecnologia que defendo que ela precisa de regras.</strong>
+      </p>
+      <div class="links">
+        {AUTOR.links.map((l, i) => (
+          <a class:list={['btn', { ghost: i > 0 }]} href={l.href} target="_blank" rel="noopener me">{l.label}</a>
+        ))}
+      </div>
+    </div>
+    <figure class="retrato">
+      <Image src={foto} alt={`Retrato de ${AUTOR.nome}`} width={420} quality={85} loading="eager" />
+      <figcaption class="mono">&gt; {AUTOR.local}_</figcaption>
+    </figure>
+  </section>
+
+  <section class="container">
+    <div class="eyebrow">por que eu falo disso</div>
+    <div class="motivos">
+      {motivos.map((m, i) => (
+        <div class="card reveal" style={`transition-delay:${i * 70}ms`}>
+          <span class="pn mono">0{i + 1}</span>
+          <h3>{m.t}</h3>
+          <p class="muted">{m.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container duas">
+    <div class="prose reveal">
+      <h2>Trajetória</h2>
+      <p>
+        Comecei longe da tecnologia: fui agricultor no interior de Goiás. A computação veio pela curiosidade e pelo estudo — primeiro a
+        graduação em Análise e Desenvolvimento de Sistemas, depois sistemas corporativos, bancos de dados e, por fim, inteligência artificial.
+      </p>
+      <p>
+        Hoje atuo como <strong>engenheiro de dados</strong> em Goiânia e sou <strong>especialista em Inteligência Artificial Aplicada</strong>.
+        Vi de perto a velocidade com que a IA entrou nas empresas e na vida das pessoas — e o quanto ela entrou sem perguntas,
+        sem transparência e sem ninguém responsável quando algo dá errado.
+      </p>
+      <p>
+        O <strong>{SITE.nome}</strong> nasceu dessa inquietação: um espaço para cobrar regulação, informar com fontes reais e ajudar
+        quem já está sendo afetado.
+      </p>
+    </div>
+    <div class="reveal">
+      <h2 class="h-form">Formação</h2>
+      <ol class="formacao">
+        {AUTOR.formacao.map((f) => (
+          <li class="card">
+            <strong>{f.curso}</strong>
+            <span class="mono muted">{f.inst}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="card nota reveal">
+      <p>
+        <strong>Transparência:</strong> o {SITE.nome} é um projeto pessoal e independente. As opiniões publicadas aqui são minhas e não
+        representam nenhuma empresa ou instituição com a qual eu tenha vínculo. Veja também{" "}
+        <a href={link('/transparencia/')}>como este site é feito</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .sobre-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 3.5rem; align-items: center; }
+  .sobre-hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin-bottom: .3rem; }
+  .cargo { color: var(--cyan); text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+  .lead { font-size: 1.15rem; color: #c3cad8; max-width: 60ch; }
+  .lead strong { color: var(--text); }
+  .links { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 2rem; }
+  .retrato { margin: 0; position: relative; justify-self: center; max-width: 340px; }
+  .retrato :global(img) { border-radius: 18px; border: 1px solid rgba(34,230,255,.35);
+    box-shadow: 0 0 0 6px rgba(34,230,255,.05), 0 30px 80px -30px rgba(34,230,255,.45), 0 0 60px -20px rgba(255,42,61,.35); }
+  .retrato::before { content: ''; position: absolute; inset: -12px; border: 1px dashed rgba(255,42,61,.35); border-radius: 24px; pointer-events: none; }
+  .retrato figcaption { position: absolute; left: 14px; bottom: 14px; font-size: .75rem; color: var(--cyan);
+    background: rgba(5,6,10,.75); padding: .3rem .6rem; border-radius: 6px; }
+
+  .motivos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+  .motivos .card { padding: 1.6rem; }
+  .motivos h3 { margin: .6rem 0 .5rem; }
+  .pn { color: var(--red); font-size: .85rem; }
+
+  .duas { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 3.5rem; margin-top: 5rem; }
+  .duas .prose { max-width: none; }
+  .duas h2, .duas .prose :global(h2) { font-size: 1.7rem; margin-top: 0; }
+  .formacao { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+  .formacao li { padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: .2rem; }
+
+  .nota { margin-top: 4rem; padding: 1.4rem 1.6rem; border-left: 3px solid var(--amber); }
+  .nota p { margin: 0; color: #c3cad8; }
+
+  @media (max-width: 860px) {
+    .sobre-hero, .duas { grid-template-columns: minmax(0, 1fr); }
+    .retrato { max-width: 280px; }
+    .motivos { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

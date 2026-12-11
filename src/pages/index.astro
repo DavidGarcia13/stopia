@@ -6,7 +6,8 @@ import NeuralCanvas from '../components/NeuralCanvas.astro';
 import NewsCard from '../components/NewsCard.astro';
 import PostCard from '../components/PostCard.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
-import { SITE } from '../site';
+import { SITE, AUTOR } from '../site';
+import AutorBox from '../components/AutorBox.astro';
 import { link } from '../utils';
 import { totalParticipantes } from '../data/participantes';
 
@@ -91,6 +92,7 @@ const pilares = [
         <blockquote>
           <strong>STOP IA</strong> não é um pedido para parar o futuro. É um pedido para que o futuro tenha <span class="cyan">freios, direção e alguém responsável ao volante.</span>
         </blockquote>
+        <p class="assinatura mono">— {AUTOR.nome}, <span class="muted">engenheiro de dados e especialista em IA aplicada</span></p>
       </div>
 
       <div class="pilares">
@@ -104,6 +106,9 @@ const pilares = [
           </div>
         ))}
       </div>
+    </div>
+    <div class="container autor-home">
+      <AutorBox />
     </div>
   </section>
 
@@ -257,6 +262,8 @@ const pilares = [
   .manifesto { display: grid; grid-template-columns: 1.1fr .9fr; gap: 4rem; align-items: start; }
   .manifesto-text .big { font-size: 1.25rem; color: var(--text); }
   .manifesto-text p { color: #c3cad8; }
+  .manifesto-text .assinatura { margin-top: 1.2rem; font-size: .85rem; color: var(--text); }
+  .autor-home { margin-top: 3.5rem; max-width: 900px; }
   .manifesto-text blockquote { margin: 2rem 0 0; padding: 1.4rem 1.6rem; border-left: 3px solid var(--red); background: rgba(255,42,61,.06); border-radius: 0 10px 10px 0; font-size: 1.15rem; }
   .pilares { display: grid; gap: .9rem; position: sticky; top: 100px; }
   .pilar { display: flex; gap: 1.1rem; padding: 1.1rem 1.3rem; }

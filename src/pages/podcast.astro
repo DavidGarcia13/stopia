@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
 import { SITE } from '../site';
+import AutorBox from '../components/AutorBox.astro';
 const eps = (await getCollection('podcast')).sort((a, b) => b.data.numero - a.data.numero);
 const [ultimo, ...anteriores] = eps;
 const p = SITE.podcast;
@@ -38,8 +39,12 @@ const p = SITE.podcast;
       </>
     ) : <p class="muted">Primeiro episódio em breve.</p>}
   </section>
+  <section class="container apresentador">
+    <AutorBox rotulo="apresentação" texto="Engenheiro de dados e especialista em IA aplicada, David conduz o podcast com o olhar de quem constrói a tecnologia — e por isso sabe onde ela precisa de limites." />
+  </section>
 </Base>
 <style>
+  .apresentador { margin-top: 4rem; max-width: 900px; }
   .head { display: flex; justify-content: space-between; gap: 2rem; align-items: center; }
   .plataformas { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1.5rem; }
   .onair { flex-shrink: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: .3em; color: var(--red); border: 2px solid var(--red); border-radius: 10px; padding: 1rem 1.6rem; display: flex; align-items: center; gap: .8rem; box-shadow: 0 0 40px -10px var(--red-glow), inset 0 0 20px -10px var(--red-glow); text-shadow: 0 0 12px var(--red); }

@@ -2,7 +2,7 @@
 titulo: "Regular a IA não é ser contra o progresso"
 descricao: "Toda tecnologia poderosa só se tornou segura depois que a sociedade decidiu impor limites. Por que com a inteligência artificial seria diferente?"
 data: 2026-12-05
-autor: "STOPIA"
+autor: "David Garcia"
 ---
 Sempre que alguém propõe regras para a inteligência artificial, surge a mesma resposta: *“isso vai frear a inovação”*. É um argumento antigo. Foi usado contra o cinto de segurança, contra a vigilância sanitária de medicamentos, contra as normas de aviação.
 
