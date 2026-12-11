@@ -53,7 +53,6 @@ export const NAV = [
   { href: '/substituido/', label: 'Fui substituído' },
   { href: '/perspectiva/', label: 'Perspectiva' },
   { href: '/podcast/', label: 'Podcast' },
-  { href: '/sobre/', label: 'Quem sou' },
 ];
 
 export const CTA = { href: '/participe/', label: 'Participe' };
