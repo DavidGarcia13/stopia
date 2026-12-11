@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *' # todo dia às 06h (Brasília) — atualiza o contador de participantes
 
 permissions:
   contents: read
@@ -17,6 +19,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      BREVO_LIST_ID: '3'
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v4

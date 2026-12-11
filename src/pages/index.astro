@@ -8,12 +8,15 @@ import PostCard from '../components/PostCard.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
 import { SITE } from '../site';
 import { link } from '../utils';
+import { totalParticipantes } from '../data/participantes';
 
 const porData = <T extends { data: { data: Date } }>(a: T, b: T) => b.data.data.getTime() - a.data.data.getTime();
 
 const noticias = (await getCollection('noticias')).sort(porData);
 const posts = (await getCollection('perspectiva', (p) => !p.data.rascunho)).sort(porData);
 const episodios = (await getCollection('podcast')).sort(porData);
+const total = await totalParticipantes();
+const mostrarContador = total >= SITE.contadorMinimo;
 const resumo = (body = '') => body.replace(/[#>*_`\[\]]/g, '').trim().split('\n')[0].slice(0, 220);
 
 const pilares = [
@@ -44,8 +47,8 @@ const pilares = [
           <span class="muted">&gt;</span> <span class="typed" data-texts='["regulação da IA: PENDENTE","empregos em risco: CALCULANDO...","deepfakes detectados: CRESCENDO","humanos no controle: EXIGIMOS"]'></span><span class="caret">_</span>
         </div>
         <div class="ctas">
-          <a class="btn" href="#manifesto">Ler o manifesto</a>
-          <a class="btn ghost" href={link('/substituido/')}>Fui substituído por IA</a>
+          <a class="btn" href={link('/participe/')}>Participe do movimento</a>
+          <a class="btn ghost" href="#manifesto">Ler o manifesto</a>
         </div>
       </div>
       <div class="hero-logo" aria-hidden="true">
@@ -174,6 +177,21 @@ const pilares = [
     </div>
   </section>
 
+  <!-- ============ JUNTE-SE ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="panel junte reveal">
+        <div>
+          <div class="eyebrow">movimento</div>
+          <h2>Faça parte do <span class="red">STOP IA</span></h2>
+          <p class="muted">Inscreva-se para somar sua voz à pressão por regulação, receber novidades e chamados para ação.</p>
+          {mostrarContador && <p class="mono cyan contagem"><strong>{total.toLocaleString('pt-BR')}</strong> pessoas já participam</p>}
+        </div>
+        <a class="btn" href={link('/participe/')}>Quero participar</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CTA FINAL ============ -->
   <section class="section final">
     <div class="container reveal">
@@ -259,6 +277,10 @@ const pilares = [
   .split .section-head { margin-bottom: 1.5rem; }
   .freq { font-size: .8rem; margin-top: 1rem; }
 
+  .junte { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; padding: clamp(1.8rem, 4vw, 3rem);
+    border-color: rgba(255,42,61,.4); background: radial-gradient(ellipse at 0% 0%, rgba(255,42,61,.14), transparent 60%), var(--panel); }
+  .junte p { max-width: 55ch; margin-bottom: .5rem; }
+  .contagem strong { font-family: var(--font-display); font-size: 1.4rem; }
   .final { text-align: center; }
   .final .container { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
   .final p { max-width: 50ch; }

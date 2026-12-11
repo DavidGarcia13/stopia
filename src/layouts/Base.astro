@@ -5,7 +5,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import StopLogo from '../components/StopLogo.astro';
-import { SITE, NAV } from '../site';
+import { SITE, NAV, CTA } from '../site';
 import { link } from '../utils';
 
 interface Props { title?: string; description?: string; image?: string }
@@ -56,6 +56,7 @@ const ano = new Date().getFullYear();
               {item.label}
             </a>
           ))}
+          <a href={link(CTA.href)} class:list={['nav-cta', { active: path.startsWith(link(CTA.href)) }]}>{CTA.label}</a>
         </nav>
       </div>
     </header>
@@ -76,6 +77,7 @@ const ano = new Date().getFullYear();
         </div>
         <nav class="footer-nav" aria-label="Rodapé">
           {NAV.map((item) => <a href={link(item.href)}>{item.label}</a>)}
+          <a href={link(CTA.href)}>{CTA.label}</a>
           <a href={link('/transparencia/')}>Transparência</a>
           <a href={link('/rss.xml')}>RSS</a>
         </nav>
@@ -138,6 +140,8 @@ const ano = new Date().getFullYear();
       .nav a:hover, .nav a.active { color: var(--text); background: rgba(255,255,255,.05); text-decoration: none; }
       .nav a.active { color: var(--cyan); }
 
+      .nav a.nav-cta { color: #fff; background: var(--red); margin-left: .5rem; box-shadow: 0 0 18px -4px var(--red-glow); }
+      .nav a.nav-cta:hover { background: #ff4757; color: #fff; }
       .menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; width: 44px; height: 44px; padding: 11px; cursor: pointer; flex-direction: column; justify-content: space-between; }
       .menu-btn span { display: block; height: 2px; background: var(--text); border-radius: 2px; }
 

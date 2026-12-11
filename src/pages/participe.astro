@@ -1,0 +1,307 @@
+---
+import Base from '../layouts/Base.astro';
+import StopLogo from '../components/StopLogo.astro';
+import { SITE } from '../site';
+import { link } from '../utils';
+import { totalParticipantes } from '../data/participantes';
+
+const total = await totalParticipantes();
+const mostrarContador = total >= SITE.contadorMinimo;
+const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const AFETADO = [
+  'Sim, perdi meu emprego ou trabalho',
+  'Sim, minha função ou renda diminuiu',
+  'Ainda não, mas tenho receio',
+  'Não fui afetado',
+];
+const { action, campoNome } = SITE.brevo;
+---
+<Base title="Participe" description="Junte-se ao movimento STOP IA pela regulação urgente da inteligência artificial.">
+  <section class="page-hero">
+    <div class="container head">
+      <div>
+        <div class="eyebrow">movimento · inscrição aberta</div>
+        <h1>Junte-se ao<br /><span class="red glitch" data-text="STOP IA">STOP IA</span></h1>
+        <p>
+          A regulação só avança quando a sociedade se organiza. Inscreva-se para fazer parte do movimento, receber novidades,
+          novos episódios do podcast e chamados para ações concretas.
+        </p>
+        {mostrarContador && (
+          <div class="contador mono">
+            <span class="num" data-total={total}>{total.toLocaleString('pt-BR')}</span>
+            <span class="muted">pessoas já participam</span>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="container grid-part">
+    <div class="beneficios">
+      {[
+        ['01', 'Sua voz conta', 'Cada participante fortalece a pressão por normas claras para a IA no Brasil.'],
+        ['02', 'Informação de verdade', 'Notícias, análises e o podcast semanal direto no seu e-mail. Sem spam.'],
+        ['03', 'Ação coletiva', 'Convites para abaixo-assinados, consultas públicas e mobilizações.'],
+      ].map(([n, t, d]) => (
+        <div class="card ben reveal">
+          <span class="mono red">{n}</span>
+          <div><h3>{t}</h3><p class="muted">{d}</p></div>
+        </div>
+      ))}
+    </div>
+
+    <div class="panel form-wrap">
+      <form id="form-participe" action={action || '#'} method="post" novalidate data-demo={action ? undefined : 'true'}>
+        <div class="form-head">
+          <StopLogo size={44} />
+          <div>
+            <h2>Inscrição</h2>
+            <p class="mono muted small">&gt; campos com * são obrigatórios</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>Nome *</span>
+            <input name={campoNome} type="text" autocomplete="given-name" required maxlength="80" placeholder="Seu nome" />
+          </label>
+          <label class="field">
+            <span>E-mail *</span>
+            <input name="EMAIL" type="email" autocomplete="email" required maxlength="120" placeholder="voce@email.com" />
+          </label>
+        </div>
+        <div class="row city">
+          <label class="field">
+            <span>Cidade *</span>
+            <input name="CIDADE" type="text" autocomplete="address-level2" required maxlength="80" placeholder="Sua cidade" />
+          </label>
+          <label class="field">
+            <span>UF *</span>
+            <select name="UF" required>
+              <option value="">--</option>
+              {UFS.map((u) => <option value={u}>{u}</option>)}
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Área de atuação <em class="muted">(opcional)</em></span>
+          <input name="AREA" type="text" maxlength="80" placeholder="Ex.: atendimento, design, educação, TI…" />
+        </label>
+        <label class="field">
+          <span>A IA já afetou seu trabalho? <em class="muted">(opcional)</em></span>
+          <select name="AFETADO">
+            <option value="">Prefiro não dizer</option>
+            {AFETADO.map((a) => <option value={a}>{a}</option>)}
+          </select>
+        </label>
+
+        <!-- antispam (honeypot) e parâmetros da Brevo -->
+        <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <input type="hidden" name="locale" value="pt" />
+        <input type="hidden" name="html_type" value="simple" />
+
+        <label class="consent">
+          <input type="checkbox" id="consent" required />
+          <span class="box" aria-hidden="true"></span>
+          <span>
+            Concordo em receber comunicações do STOPIA e autorizo o uso dos meus dados para essa finalidade, conforme a
+            <a href={link('/transparencia/#privacidade')}>política de privacidade</a>. Posso cancelar a qualquer momento.
+          </span>
+        </label>
+
+        <p class="erro mono" id="erro" role="alert" hidden></p>
+        <button class="btn enviar" type="submit">
+          <span class="txt">Quero participar</span>
+          <span class="spin" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <!-- Tela de sucesso -->
+      <div class="sucesso" id="sucesso" hidden tabindex="-1">
+        <div class="eyebrow">inscrição recebida</div>
+        <h2>Bem-vindo ao movimento, <span class="cyan" id="nome-ok">participante</span>.</h2>
+        <p class="muted">Obrigado por somar sua voz. Agora espalhe: baixe seu card e poste nas redes.</p>
+        <canvas id="card" width="1080" height="1080" aria-label="Card: Eu apoio o STOP IA"></canvas>
+        <div class="acoes">
+          <button class="btn" id="baixar">Baixar meu card</button>
+          <button class="btn ghost" id="compartilhar">Compartilhar o site</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('form-participe') as HTMLFormElement;
+  const erro = document.getElementById('erro')!;
+  const btn = form.querySelector<HTMLButtonElement>('.enviar')!;
+  const sucesso = document.getElementById('sucesso')!;
+  const nomeCampo = form.querySelector<HTMLInputElement>('input[autocomplete="given-name"]')!;
+
+  const mostrarErro = (msg: string, campo?: HTMLElement) => {
+    erro.textContent = '> ' + msg;
+    erro.hidden = false;
+    campo?.focus();
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    erro.hidden = true;
+    form.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+
+    // validação no navegador (a Brevo aceita envios incompletos)
+    const obrigatorios = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+    for (const el of obrigatorios) {
+      const ok = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : el.value.trim() !== '' && el.checkValidity();
+      if (!ok) {
+        el.classList.add('invalid');
+        const msg = el.id === 'consent' ? 'É preciso aceitar a política de privacidade.'
+          : el.getAttribute('name') === 'EMAIL' ? 'Informe um e-mail válido.' : 'Preencha os campos obrigatórios.';
+        return mostrarErro(msg, el);
+      }
+    }
+    // honeypot preenchido = robô: finge sucesso
+    const hp = form.querySelector<HTMLInputElement>('.hp')!;
+    if (hp.value) return concluir();
+
+    btn.disabled = true; btn.classList.add('loading');
+    try {
+      if (form.dataset.demo) {
+        await new Promise((r) => setTimeout(r, 700)); // modo demonstração
+      } else {
+        const dados = new FormData(form);
+        try {
+          const r = await fetch(form.action + '?isAjax=1', { method: 'POST', body: dados, mode: 'cors' });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || j.success === false) throw new Error(j?.errors?.message || 'falha');
+        } catch (err) {
+          if (err instanceof TypeError) {
+            // CORS/rede: tenta novamente sem ler a resposta
+            await fetch(form.action, { method: 'POST', body: dados, mode: 'no-cors' });
+          } else throw err;
+        }
+      }
+      concluir();
+    } catch {
+      mostrarErro('Não foi possível concluir agora. Tente novamente em instantes.');
+    } finally {
+      btn.disabled = false; btn.classList.remove('loading');
+    }
+  });
+
+  function concluir() {
+    const nome = (nomeCampo.value.trim().split(/\s+/)[0] || 'participante').slice(0, 24);
+    document.getElementById('nome-ok')!.textContent = nome;
+    form.hidden = true;
+    sucesso.hidden = false;
+    sucesso.focus();
+    desenharCard(nome);
+  }
+
+  async function desenharCard(nome: string) {
+    const c = document.getElementById('card') as HTMLCanvasElement;
+    const ctx = c.getContext('2d')!;
+    await document.fonts.ready;
+    const W = 1080;
+    ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, W, W);
+    // grade
+    ctx.strokeStyle = 'rgba(120,140,180,0.12)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= W; i += 60) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, W); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+    // brilho
+    const g = ctx.createRadialGradient(W / 2, 420, 50, W / 2, 420, 520);
+    g.addColorStop(0, 'rgba(255,42,61,0.35)'); g.addColorStop(1, 'rgba(255,42,61,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+    // octógono
+    const oct = (cx: number, cy: number, r: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i * Math.PI) / 4; ctx[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+      ctx.closePath();
+    };
+    ctx.save(); ctx.shadowColor = '#ff2a3d'; ctx.shadowBlur = 60; oct(W / 2, 400, 230); ctx.fillStyle = '#ff2a3d'; ctx.fill(); ctx.restore();
+    oct(W / 2, 400, 205); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 120px Orbitron, sans-serif'; ctx.fillText('STOP', W / 2, 385);
+    ctx.fillStyle = '#05060a'; ctx.font = '900 64px Orbitron, sans-serif'; ctx.fillText('IA', W / 2, 490);
+    // textos
+    ctx.fillStyle = '#22e6ff'; ctx.font = '600 34px "JetBrains Mono Variable", monospace'; ctx.fillText('> EU APOIO A REGULAÇÃO DA IA_', W / 2, 735);
+    ctx.fillStyle = '#e8ecf4'; ctx.font = '900 76px Orbitron, sans-serif'; ctx.fillText(nome.toUpperCase(), W / 2, 830);
+    ctx.fillStyle = '#8d97ab'; ctx.font = '500 34px "Inter Variable", sans-serif'; ctx.fillText('faz parte do movimento STOP IA', W / 2, 905);
+    // faixa
+    ctx.fillStyle = 'rgba(255,42,61,0.15)'; ctx.fillRect(0, 980, W, 100);
+    ctx.fillStyle = '#ff2a3d'; ctx.font = '700 30px "JetBrains Mono Variable", monospace';
+    ctx.fillText(location.host.toUpperCase() + (import.meta.env.BASE_URL.length > 1 ? import.meta.env.BASE_URL.replace(/\/$/, '').toUpperCase() : ''), W / 2, 1030);
+  }
+
+  document.getElementById('baixar')?.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'eu-apoio-stop-ia.png';
+    a.href = (document.getElementById('card') as HTMLCanvasElement).toDataURL('image/png');
+    a.click();
+  });
+  document.getElementById('compartilhar')?.addEventListener('click', async () => {
+    const url = location.origin + import.meta.env.BASE_URL;
+    const data = { title: 'STOP IA — Regulação da IA já', text: 'Eu faço parte do movimento STOP IA. Participe também:', url };
+    if (navigator.share) { try { await navigator.share(data); } catch {} }
+    else { await navigator.clipboard.writeText(url); (document.getElementById('compartilhar') as HTMLButtonElement).textContent = 'Link copiado ✓'; }
+  });
+</script>
+
+<style>
+  .head p { font-size: 1.1rem; }
+  .contador { display: inline-flex; align-items: baseline; gap: .8rem; margin-top: 1rem; padding: .9rem 1.3rem; border: 1px solid rgba(34,230,255,.35); border-radius: 10px; background: rgba(34,230,255,.06); }
+  .contador .num { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 20px var(--cyan-glow); }
+
+  .grid-part { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2.5rem; align-items: start; }
+  .beneficios { display: grid; gap: 1rem; position: sticky; top: 100px; }
+  .ben { display: flex; gap: 1rem; }
+  .ben h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+  .ben p { margin: 0; font-size: .92rem; }
+
+  .form-wrap { padding: clamp(1.5rem, 4vw, 2.6rem); border-color: rgba(255,42,61,.35); box-shadow: 0 0 80px -40px var(--red-glow); }
+  .form-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.8rem; }
+  .form-head h2 { margin: 0; font-size: 1.6rem; }
+  .small { font-size: .75rem; margin: .2rem 0 0; }
+  form { display: grid; gap: 1.1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .row.city { grid-template-columns: 1fr 110px; }
+  .field { display: grid; gap: .45rem; }
+  .field > span { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .field em { font-style: normal; text-transform: none; letter-spacing: 0; }
+  input[type='text'], input[type='email'], select {
+    width: 100%; background: rgba(5,6,10,.8); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font: inherit; font-size: 1rem; padding: .8rem 1rem; transition: border-color .2s, box-shadow .2s;
+  }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--cyan) 50%), linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.2rem; }
+  select option { background: var(--bg-2); }
+  input::placeholder { color: #5a6378; }
+  input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,230,255,.15); }
+  .invalid { border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(255,42,61,.18) !important; }
+  .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .consent { display: flex; gap: .8rem; align-items: flex-start; font-size: .88rem; color: var(--muted); cursor: pointer; line-height: 1.5; margin-top: .3rem; }
+  .consent input { position: absolute; opacity: 0; pointer-events: none; }
+  .consent .box { flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--muted); border-radius: 5px; display: grid; place-items: center; transition: .2s; }
+  .consent input:checked + .box { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan-glow); }
+  .consent input:checked + .box::after { content: '✓'; color: var(--bg); font-weight: 900; font-size: .85rem; }
+  .consent input:focus-visible + .box { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .consent input.invalid + .box { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,42,61,.18); }
+
+  .erro { color: var(--red); font-size: .85rem; margin: 0; }
+  .enviar { justify-content: center; width: 100%; padding: 1.15rem; font-size: .95rem; margin-top: .4rem; }
+  .enviar:disabled { opacity: .7; cursor: wait; }
+  .spin { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .enviar.loading .spin { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .sucesso { text-align: center; outline: none; }
+  .sucesso h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  #card { width: 100%; max-width: 420px; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); margin: 1rem auto 1.5rem; display: block; box-shadow: 0 20px 60px -30px var(--red-glow); }
+  .acoes { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .grid-part { grid-template-columns: 1fr; }
+    .beneficios { position: static; order: 2; }
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .row.city { grid-template-columns: 1fr 96px; } }
+</style>

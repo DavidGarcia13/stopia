@@ -12,6 +12,13 @@ export const SITE = {
     apple: '',
     youtube: '',
   },
+  // Formulário de inscrição (Brevo). Deixe "action" vazio para modo demonstração.
+  brevo: {
+    action: 'https://882c2445.sibforms.com/serve/MUIFAFzMGkAV-OOQ7-jSioX_L1i5mMnBBtJeFs1AWvIZU25RydKtXbrJIHJpEt8zk6_AQu_GTL5BOPs1-cl4WfEUjaj6Gy7SxXRADBF80UBReLFxiZouvgfv1L5tvJsfRKR1QjuJLB8RL-ow15pjhBEnClGsXcsGGgjIIvsUat_udZjOmvGQfpxqDff0l7camneI4t9UPXxC5_6NYg==',
+    campoNome: 'NOME', // atributo de nome na Brevo
+  },
+  // Só mostra o contador público a partir deste número de participantes
+  contadorMinimo: 50,
   redes: {
     instagram: '',
     linkedin: '',
@@ -26,3 +33,5 @@ export const NAV = [
   { href: '/perspectiva/', label: 'Perspectiva' },
   { href: '/podcast/', label: 'Podcast' },
 ];
+
+export const CTA = { href: '/participe/', label: 'Participe' };

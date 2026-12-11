@@ -39,6 +39,13 @@ Podcast: hospede o áudio no Spotify for Creators e cole em `embed` a URL `https
 ### Painel web (opcional)
 Acesse https://pagescms.org, entre com o GitHub e abra este repositório — o arquivo `.pages.yml` já configura os formulários de Notícias, Perspectiva e Podcast.
 
+## Inscrição no movimento (/participe/)
+Formulário próprio que envia para o formulário **"Participe do STOPIA"** da Brevo (lista **#3 Participantes STOPIA**).
+Atributos: `NOME`, `EMAIL`, `CIDADE`, `UF`, `AREA`, `AFETADO`. A validação é feita no site (a Brevo aceita envios incompletos).
+
+Contador de participantes: lido da API da Brevo durante o build (secret `BREVO_API_KEY` no GitHub; lista em `BREVO_LIST_ID` no workflow).
+O site é reconstruído todo dia às 06h para atualizar o número, que só aparece a partir de `contadorMinimo` (em `src/site.ts`).
+
 ## Configurações
 - `src/site.ts` — nome, e-mail de contato, links do podcast e redes.
 - `astro.config.mjs` — `site` (domínio final).
