@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+<Base title="Transparência" description="Como o STOPIA é feito, de onde vêm as notícias e como usamos (ou não) inteligência artificial.">
+  <section class="page-hero container">
+    <div class="eyebrow">transparência</div>
+    <h1>Como este site é feito</h1>
+    <p>Se pedimos transparência às empresas de IA, começamos por nós.</p>
+  </section>
+  <section class="container prose">
+    <h2>Uso de IA</h2>
+    <p>
+      O código deste site foi desenvolvido com auxílio de um assistente de IA. Os textos editoriais, a curadoria das notícias,
+      as opiniões e o podcast são produzidos e revisados por pessoas. Não somos contra o uso de IA — somos a favor de que
+      ele seja declarado, supervisionado e regulado.
+    </p>
+    <h2>Notícias</h2>
+    <p>
+      Todas as notícias vêm de veículos identificados e levam ao link da matéria original. Publicamos apenas título, fonte e um
+      resumo/comentário próprio; o conteúdo integral pertence aos respectivos veículos. Encontrou um erro? Escreva para{" "}
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+    <h2>Privacidade</h2>
+    <p>
+      Não usamos cookies de rastreamento nem vendemos dados. O checklist do guia “Fui substituído” fica salvo somente no seu navegador.
+    </p>
+  </section>
+</Base>

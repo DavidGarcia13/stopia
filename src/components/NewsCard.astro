@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIAS } from '../content.config';
+import { dataBR, dataISO } from '../utils';
+
+interface Props { item: CollectionEntry<'noticias'>; resumo?: string }
+const { item, resumo } = Astro.props;
+const d = item.data;
+---
+<article class="card news" data-cat={d.categoria} data-busca={`${d.titulo} ${d.fonte} ${resumo ?? ''}`.toLowerCase()}>
+  <div class="meta">
+    <span class="tag">{CATEGORIAS[d.categoria]}</span>
+    {d.exemplo && <span class="tag amber">Exemplo</span>}
+    <time class="mono muted" datetime={dataISO(d.data)}>{dataBR(d.data)}</time>
+  </div>
+  {d.imagem && <img src={d.imagem} alt="" loading="lazy" class="thumb" />}
+  <h3><a href={d.url} target="_blank" rel="noopener noreferrer">{d.titulo}</a></h3>
+  {resumo && <p class="resumo">{resumo}</p>}
+  <div class="foot mono">
+    <span>Fonte: <strong>{d.fonte}</strong></span>
+    <a href={d.url} target="_blank" rel="noopener noreferrer" aria-label={`Ler matéria original em ${d.fonte}`}>ler original ↗</a>
+  </div>
+</article>
+<style>
+  .news { display: flex; flex-direction: column; gap: .8rem; }
+  .meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .meta time { font-size: .75rem; margin-left: auto; }
+  .thumb { border-radius: 8px; aspect-ratio: 16/9; object-fit: cover; width: 100%; filter: saturate(.8) contrast(1.05); }
+  h3 { font-family: var(--font-body); font-size: 1.15rem; font-weight: 700; letter-spacing: 0; margin: 0; }
+  h3 a { color: var(--text); }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .resumo { color: var(--muted); font-size: .95rem; margin: 0; flex: 1; }
+  .foot { display: flex; justify-content: space-between; gap: 1rem; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .8rem; margin-top: auto; }
+  .foot a { position: relative; z-index: 1; }
+</style>

@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { CATEGORIAS } from '../content.config';
+
+const noticias = (await getCollection('noticias')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+const resumo = (body = '') => body.replace(/[#>*_`\[\]]/g, '').trim().split('\n')[0].slice(0, 260);
+const usadas = new Set(noticias.map((n) => n.data.categoria));
+const cats = Object.entries(CATEGORIAS).filter(([k]) => usadas.has(k as keyof typeof CATEGORIAS));
+---
+<Base title="Notícias" description="Notícias reais sobre os problemas que a inteligência artificial sem regulação está causando.">
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow">monitoramento · {noticias.length} registros</div>
+      <h1>Notícias</h1>
+      <p>
+        Casos reais, publicados por veículos verificáveis, que mostram o custo de deixar a inteligência artificial sem regras.
+        Cada card leva à matéria original.
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="toolbar panel">
+      <div class="filtros" role="group" aria-label="Filtrar por categoria">
+        <button class="chip active" data-filtro="todas">Todas <span>{noticias.length}</span></button>
+        {cats.map(([k, label]) => (
+          <button class="chip" data-filtro={k}>{label} <span>{noticias.filter((n) => n.data.categoria === k).length}</span></button>
+        ))}
+      </div>
+      <label class="busca">
+        <span class="sr">Buscar notícias</span>
+        <input type="search" placeholder="> buscar..." id="busca" class="mono" />
+      </label>
+    </div>
+
+    <div class="grid grid-3 lista" id="lista">
+      {noticias.map((n) => <NewsCard item={n} resumo={resumo(n.body)} />)}
+    </div>
+    <p class="vazio mono muted" id="vazio" hidden>&gt; nenhum registro encontrado_</p>
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cards = document.querySelectorAll<HTMLElement>('#lista .news');
+  const busca = document.getElementById('busca') as HTMLInputElement;
+  const vazio = document.getElementById('vazio')!;
+  let filtro = new URLSearchParams(location.search).get('cat') || 'todas';
+
+  const aplicar = () => {
+    const q = busca.value.trim().toLowerCase();
+    let n = 0;
+    cards.forEach((c) => {
+      const ok = (filtro === 'todas' || c.dataset.cat === filtro) && (!q || c.dataset.busca!.includes(q));
+      c.hidden = !ok; if (ok) n++;
+    });
+    chips.forEach((ch) => ch.classList.toggle('active', ch.dataset.filtro === filtro));
+    vazio.hidden = n > 0;
+  };
+  chips.forEach((ch) => ch.addEventListener('click', () => {
+    filtro = ch.dataset.filtro!;
+    const u = new URL(location.href);
+    filtro === 'todas' ? u.searchParams.delete('cat') : u.searchParams.set('cat', filtro);
+    history.replaceState(null, '', u);
+    aplicar();
+  }));
+  busca.addEventListener('input', aplicar);
+  aplicar();
+</script>
+
+<style>
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; margin-bottom: 2rem; position: sticky; top: 86px; z-index: 10; }
+  .filtros { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .chip { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; padding: .5rem .85rem; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; transition: .2s; }
+  .chip span { opacity: .6; margin-left: .3rem; }
+  .chip:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+  .chip.active { color: #fff; background: var(--red); border-color: var(--red); box-shadow: 0 0 18px -4px var(--red-glow); }
+  .busca input { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--cyan); padding: .6rem .9rem; font-size: .85rem; width: min(260px, 100%); }
+  .busca input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,230,255,.15); }
+  .busca { flex: 0 1 260px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lista :global([hidden]) { display: none !important; }
+  .vazio { text-align: center; padding: 4rem 0; }
+  @media (max-width: 700px) { .toolbar { position: static; } .busca, .busca input { width: 100%; flex-basis: 100%; } }
+</style>

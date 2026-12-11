@@ -1,0 +1,61 @@
+# Configuração do Pages CMS (https://pagescms.org) — painel web para editar o conteúdo
+media:
+  input: public/img
+  output: /img
+content:
+  - name: noticias
+    label: Notícias
+    type: collection
+    path: src/content/noticias
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [titulo, fonte, data, categoria]
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: fonte, label: Fonte (veículo), type: string, required: true }
+      - { name: url, label: Link da matéria original, type: string, required: true }
+      - { name: data, label: Data, type: date, required: true }
+      - name: categoria
+        label: Categoria
+        type: select
+        required: true
+        options:
+          values: [emprego, deepfake, desinformacao, privacidade, seguranca, meio-ambiente, direitos, outros]
+      - { name: imagem, label: Imagem (opcional), type: image }
+      - { name: destaque, label: Destaque, type: boolean }
+      - { name: exemplo, label: É exemplo?, type: boolean }
+      - { name: body, label: Resumo / comentário, type: rich-text }
+  - name: perspectiva
+    label: Perspectiva
+    type: collection
+    path: src/content/perspectiva
+    filename: "{primary}.md"
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: descricao, label: Descrição, type: text, required: true }
+      - { name: data, label: Data, type: date, required: true }
+      - { name: autor, label: Autor, type: string }
+      - { name: capa, label: Capa, type: image }
+      - { name: rascunho, label: Rascunho (oculto), type: boolean }
+      - { name: body, label: Texto, type: rich-text }
+  - name: podcast
+    label: Podcast
+    type: collection
+    path: src/content/podcast
+    filename: "ep-{primary}.md"
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: numero, label: Número, type: number, required: true }
+      - { name: data, label: Data, type: date, required: true }
+      - { name: descricao, label: Descrição, type: text, required: true }
+      - { name: duracao, label: Duração, type: string }
+      - { name: embed, label: URL de embed (Spotify), type: string }
+      - name: links
+        label: Links
+        type: object
+        fields:
+          - { name: spotify, label: Spotify, type: string }
+          - { name: apple, label: Apple Podcasts, type: string }
+          - { name: youtube, label: YouTube, type: string }
+      - { name: exemplo, label: É exemplo?, type: boolean }
+      - { name: body, label: Notas do episódio, type: rich-text }

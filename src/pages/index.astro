@@ -1,0 +1,273 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StopLogo from '../components/StopLogo.astro';
+import NeuralCanvas from '../components/NeuralCanvas.astro';
+import NewsCard from '../components/NewsCard.astro';
+import PostCard from '../components/PostCard.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import { SITE } from '../site';
+import { link } from '../utils';
+
+const porData = <T extends { data: { data: Date } }>(a: T, b: T) => b.data.data.getTime() - a.data.data.getTime();
+
+const noticias = (await getCollection('noticias')).sort(porData);
+const posts = (await getCollection('perspectiva', (p) => !p.data.rascunho)).sort(porData);
+const episodios = (await getCollection('podcast')).sort(porData);
+const resumo = (body = '') => body.replace(/[#>*_`\[\]]/g, '').trim().split('\n')[0].slice(0, 220);
+
+const pilares = [
+  { n: '01', t: 'Transparência', d: 'Todo conteúdo, decisão ou atendimento feito por IA deve ser identificado. Ninguém deveria conversar com uma máquina sem saber.' },
+  { n: '02', t: 'Responsabilização', d: 'Quando um sistema de IA causa dano, alguém responde por ele. Empresas que desenvolvem e usam IA não podem se esconder atrás do algoritmo.' },
+  { n: '03', t: 'Proteção ao trabalho', d: 'Transição justa: aviso prévio, requalificação e contrapartidas quando a automação substitui postos de trabalho em massa.' },
+  { n: '04', t: 'Direitos autorais', d: 'Artistas, jornalistas e criadores devem consentir — e ser remunerados — quando suas obras alimentam modelos de IA.' },
+  { n: '05', t: 'Fim dos deepfakes abusivos', d: 'Criminalização clara de falsificações de voz e imagem para fraude, assédio e manipulação eleitoral.' },
+  { n: '06', t: 'Supervisão humana', d: 'Decisões sobre saúde, crédito, emprego, justiça e segurança pública precisam de revisão humana e direito de contestação.' },
+  { n: '07', t: 'Impacto ambiental', d: 'Data centers de IA consomem energia e água em escala gigantesca. Esse custo precisa ser medido, divulgado e limitado.' },
+];
+---
+<Base>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <NeuralCanvas />
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <div class="eyebrow">alerta ativo · sistema sem regulação</div>
+        <h1>
+          <span class="glitch" data-text="STOP">STOP</span><span class="red glitch" data-text="IA">IA</span>
+        </h1>
+        <p class="lead">
+          A inteligência artificial está mudando o trabalho, a informação e a democracia <strong>mais rápido do que qualquer lei consegue acompanhar.</strong>{" "}
+          Não somos contra a tecnologia. Somos contra a tecnologia <span class="red">sem regras</span>.
+        </p>
+        <div class="terminal mono" aria-label="Status">
+          <span class="muted">&gt;</span> <span class="typed" data-texts='["regulação da IA: PENDENTE","empregos em risco: CALCULANDO...","deepfakes detectados: CRESCENDO","humanos no controle: EXIGIMOS"]'></span><span class="caret">_</span>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="#manifesto">Ler o manifesto</a>
+          <a class="btn ghost" href={link('/substituido/')}>Fui substituído por IA</a>
+        </div>
+      </div>
+      <div class="hero-logo" aria-hidden="true">
+        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <StopLogo size={300} pulse />
+      </div>
+    </div>
+    <div class="ticker mono" aria-hidden="true">
+      <div class="ticker-track">
+        {Array.from({ length: 2 }).map(() => (
+          <span>
+            REGULAÇÃO JÁ ◆ TRANSPARÊNCIA ◆ RESPONSABILIZAÇÃO ◆ PROTEÇÃO AO TRABALHO ◆ DIREITOS AUTORAIS ◆ SUPERVISÃO HUMANA ◆ IMPACTO AMBIENTAL ◆&nbsp;
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section id="manifesto" class="section">
+    <div class="container manifesto">
+      <div class="manifesto-text reveal">
+        <div class="eyebrow">manifesto</div>
+        <h2>Precisamos de normas para a IA. <span class="red">Agora.</span></h2>
+        <p class="big">
+          Em poucos anos, sistemas de inteligência artificial passaram a escrever, desenhar, falar, decidir e atender no lugar de pessoas.
+          Tudo isso aconteceu praticamente sem regras.
+        </p>
+        <p>
+          Enquanto empresas disputam quem lança o modelo mais poderoso, trabalhadores são substituídos sem aviso, artistas têm suas obras
+          usadas sem consentimento, golpistas clonam vozes de familiares e eleições são inundadas por vídeos falsos. Os benefícios ficam
+          concentrados em poucos; os riscos são distribuídos entre todos nós.
+        </p>
+        <p>
+          Outras tecnologias poderosas — remédios, aviões, energia nuclear, automóveis — só se tornaram seguras porque a sociedade
+          estabeleceu limites, testes e responsabilidades. Com a IA não pode ser diferente. Propostas como o{" "}
+          <strong>PL 2338/2023</strong> no Brasil e o <strong>AI Act</strong> na União Europeia mostram que regular é possível.
+          O que falta é urgência.
+        </p>
+        <blockquote>
+          <strong>STOP IA</strong> não é um pedido para parar o futuro. É um pedido para que o futuro tenha <span class="cyan">freios, direção e alguém responsável ao volante.</span>
+        </blockquote>
+      </div>
+
+      <div class="pilares">
+        {pilares.map((p, i) => (
+          <div class="card pilar reveal" style={`transition-delay:${i * 60}ms`}>
+            <span class="pn mono">{p.n}</span>
+            <div>
+              <h3>{p.t}</h3>
+              <p class="muted">{p.d}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- ============ NOTÍCIAS ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">monitoramento · {noticias.length} registros</div>
+          <h2>O que a IA já está causando</h2>
+          <p>Notícias reais, de veículos verificáveis, sobre os impactos da inteligência artificial sem regulação.</p>
+        </div>
+        <a class="btn ghost" href={link('/noticias/')}>Todas as notícias</a>
+      </div>
+      <div class="grid grid-3">
+        {noticias.slice(0, 3).map((n) => <div class="reveal"><NewsCard item={n} resumo={resumo(n.body)} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUBSTITUÍDO ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="panel alert reveal">
+        <div class="alert-icon mono" aria-hidden="true">!</div>
+        <div>
+          <div class="eyebrow">protocolo de emergência</div>
+          <h2>Você foi substituído por uma IA?</h2>
+          <p class="muted">
+            Você não está sozinho — e tem direitos. Montamos um guia prático com o que fazer nas primeiras horas, nos primeiros dias
+            e nas próximas semanas: documentação, direitos trabalhistas, saúde mental e recolocação.
+          </p>
+          <a class="btn" href={link('/substituido/')}>Abrir o guia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERSPECTIVA + PODCAST ============ -->
+  <section class="section">
+    <div class="container split">
+      <div>
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">perspectiva</div>
+            <h2>Análise &amp; opinião</h2>
+          </div>
+          <a href={link('/perspectiva/')} class="mono">ver todas →</a>
+        </div>
+        <div class="grid">
+          {posts.slice(0, 2).map((p) => <div class="reveal"><PostCard post={p} /></div>)}
+        </div>
+      </div>
+      <div>
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">podcast · semanal</div>
+            <h2>{SITE.podcast.nome}</h2>
+          </div>
+          <a href={link('/podcast/')} class="mono">episódios →</a>
+        </div>
+        {episodios[0] ? (
+          <div class="reveal"><EpisodeCard ep={episodios[0]} destaque /></div>
+        ) : (
+          <p class="muted">Primeiro episódio em breve.</p>
+        )}
+        <p class="mono muted freq">{SITE.podcast.frequencia}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA FINAL ============ -->
+  <section class="section final">
+    <div class="container reveal">
+      <StopLogo size={90} pulse />
+      <h2>Compartilhe. Pressione. <span class="red">Exija regras.</span></h2>
+      <p class="muted">A regulação só anda quando a sociedade cobra. Envie este site para alguém que precisa saber.</p>
+      <button class="btn" id="share">Compartilhar o STOPIA</button>
+      <span class="mono muted copied" id="copied" hidden>link copiado ✓</span>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Terminal digitando
+  const el = document.querySelector<HTMLElement>('.typed');
+  if (el) {
+    const texts: string[] = JSON.parse(el.dataset.texts || '[]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) el.textContent = texts[0];
+    else {
+      let t = 0, i = 0, del = false;
+      const step = () => {
+        const s = texts[t];
+        el.textContent = s.slice(0, i);
+        if (!del && i++ >= s.length) { del = true; return setTimeout(step, 1800); }
+        if (del && i-- <= 0) { del = false; t = (t + 1) % texts.length; }
+        setTimeout(step, del ? 25 : 55);
+      };
+      step();
+    }
+  }
+  // Compartilhar
+  document.getElementById('share')?.addEventListener('click', async () => {
+    const data = { title: 'STOPIA — Regulação da IA já', url: location.origin };
+    if (navigator.share) { try { await navigator.share(data); } catch {} }
+    else { await navigator.clipboard.writeText(data.url); document.getElementById('copied')!.hidden = false; }
+  });
+</script>
+
+<style>
+  .hero { position: relative; min-height: min(100svh, 980px); display: flex; flex-direction: column; justify-content: center; padding-top: 76px; overflow: hidden; }
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr .8fr; gap: 3rem; align-items: center; padding-block: 3rem 6rem; }
+  .hero h1 { font-size: clamp(4rem, 12vw, 9rem); line-height: .95; margin-bottom: .3em; letter-spacing: .04em; text-shadow: 0 0 40px rgba(255,42,61,.25); }
+  .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #c3cad8; max-width: 56ch; }
+  .lead strong { color: var(--text); }
+  .terminal { display: inline-block; padding: .8rem 1.1rem; margin: .5rem 0 2rem; border: 1px solid var(--line); border-radius: 8px; background: rgba(5,6,10,.7); color: var(--cyan); font-size: .9rem; min-width: min(100%, 380px); }
+  .caret { animation: blink 1s steps(2) infinite; color: var(--red); }
+  .ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .hero-logo { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
+  .hero-logo :global(svg) { width: 62%; height: auto; position: relative; z-index: 1; }
+  .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(34,230,255,.25); }
+  .r1 { inset: 4%; border-style: dashed; animation: spin 40s linear infinite; }
+  .r2 { inset: 12%; border-color: rgba(255,42,61,.3); border-top-color: var(--red); animation: spin 12s linear infinite reverse; }
+  .r3 { inset: 0; border-width: 1px; border-color: transparent; border-left-color: var(--cyan); border-right-color: var(--cyan); animation: spin 20s linear infinite; opacity: .5; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-inner > *, .manifesto > *, .split > * { min-width: 0; }
+  .ticker { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; overflow: hidden; border-block: 1px solid rgba(255,42,61,.35); background: rgba(255,42,61,.08); font-size: .78rem; letter-spacing: .2em; color: var(--red); padding: .7rem 0; white-space: nowrap; }
+  .ticker-track { display: inline-flex; animation: ticker 40s linear infinite; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  .manifesto { display: grid; grid-template-columns: 1.1fr .9fr; gap: 4rem; align-items: start; }
+  .manifesto-text .big { font-size: 1.25rem; color: var(--text); }
+  .manifesto-text p { color: #c3cad8; }
+  .manifesto-text blockquote { margin: 2rem 0 0; padding: 1.4rem 1.6rem; border-left: 3px solid var(--red); background: rgba(255,42,61,.06); border-radius: 0 10px 10px 0; font-size: 1.15rem; }
+  .pilares { display: grid; gap: .9rem; position: sticky; top: 100px; }
+  .pilar { display: flex; gap: 1.1rem; padding: 1.1rem 1.3rem; }
+  .pilar h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  .pilar p { margin: 0; font-size: .9rem; line-height: 1.5; }
+  .pn { color: var(--red); font-size: .85rem; font-weight: 700; padding-top: .1rem; }
+
+  .alert { display: flex; gap: 2rem; padding: clamp(1.8rem, 4vw, 3rem); border-color: rgba(255,181,71,.4);
+    background: linear-gradient(135deg, rgba(255,181,71,.07), rgba(255,42,61,.06)), var(--panel); overflow: hidden; }
+  .alert::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: repeating-linear-gradient(-45deg, rgba(255,181,71,.06) 0 14px, transparent 14px 28px); mask-image: linear-gradient(90deg, transparent 60%, #000); }
+  .alert > * { position: relative; z-index: 1; }
+  .alert-icon { flex-shrink: 0; width: 72px; height: 72px; display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: var(--amber); border: 2px solid var(--amber); clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 1.2rem; background: rgba(255,181,71,.12); }
+  .alert p { max-width: 65ch; }
+  .alert .eyebrow { color: var(--amber); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .split .section-head { margin-bottom: 1.5rem; }
+  .freq { font-size: .8rem; margin-top: 1rem; }
+
+  .final { text-align: center; }
+  .final .container { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .final p { max-width: 50ch; }
+  .copied { font-size: .8rem; color: var(--cyan); }
+
+  @media (max-width: 960px) {
+    .hero-inner, .manifesto, .split { grid-template-columns: minmax(0, 1fr); }
+    .hero-logo { max-width: 220px; margin: 0 auto; order: -1; }
+    .pilares { position: static; }
+  }
+  @media (max-width: 600px) { .alert { flex-direction: column; } }
+</style>

@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dataBR, link, tempoLeitura } from '../utils';
+interface Props { post: CollectionEntry<'perspectiva'> }
+const { post } = Astro.props;
+const d = post.data;
+---
+<article class="card post">
+  <div class="meta mono muted">
+    <span>{dataBR(d.data)}</span><span>·</span><span>{tempoLeitura(post.body)} min de leitura</span>
+  </div>
+  <h3><a href={link(`/perspectiva/${post.id}/`)}>{d.titulo}</a></h3>
+  <p class="muted">{d.descricao}</p>
+  <span class="mono cta">ler perspectiva →</span>
+</article>
+<style>
+  .post { display: flex; flex-direction: column; gap: .8rem; }
+  .meta { font-size: .75rem; display: flex; gap: .5rem; }
+  h3 { margin: 0; font-size: 1.3rem; }
+  h3 a { color: var(--text); }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  p { margin: 0; flex: 1; }
+  .cta { font-size: .78rem; color: var(--red); text-transform: uppercase; letter-spacing: .12em; }
+</style>

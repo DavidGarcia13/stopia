@@ -1,0 +1,25 @@
+---
+interface Props { size?: number; pulse?: boolean; class?: string }
+const { size = 40, pulse = false, class: cls = '' } = Astro.props;
+---
+<svg class:list={['stop-logo', { pulse }, cls]} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <polygon points="30,3 70,3 97,30 97,70 70,97 30,97 3,70 3,30" fill="#ff2a3d" filter="url(#glow)" />
+  <polygon points="32,9 68,9 91,32 91,68 68,91 32,91 9,68 9,32" fill="none" stroke="#fff" stroke-width="2.5" />
+  <text x="50" y="52" text-anchor="middle" dominant-baseline="middle" fill="#fff"
+    font-family="Orbitron, sans-serif" font-weight="900" font-size="21" letter-spacing="1">STOP</text>
+  <text x="50" y="71" text-anchor="middle" fill="#05060a" font-family="Orbitron, sans-serif" font-weight="900" font-size="11">IA</text>
+</svg>
+<style>
+  .stop-logo { flex-shrink: 0; }
+  .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(255,42,61,.55)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 38px rgba(255,42,61,.9)); transform: scale(1.03); }
+  }
+</style>

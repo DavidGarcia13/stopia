@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+const posts = (await getCollection('perspectiva', (p) => !p.data.rascunho)).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+---
+<Base title="Perspectiva" description="Ensaios, análises e opinião sobre inteligência artificial, trabalho e regulação.">
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow">perspectiva</div>
+      <h1>Perspectiva</h1>
+      <p>Ensaios e análises para olhar além da manchete: quem ganha, quem perde e que tipo de futuro estamos construindo com a IA.</p>
+    </div>
+  </section>
+  <section class="container">
+    <div class="grid grid-2">{posts.map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
+  </section>
+</Base>

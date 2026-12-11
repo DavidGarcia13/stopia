@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dataBR } from '../utils';
+
+interface Props { ep: CollectionEntry<'podcast'>; destaque?: boolean }
+const { ep, destaque = false } = Astro.props;
+const d = ep.data;
+const num = String(d.numero).padStart(3, '0');
+---
+<article class:list={['card', 'ep', { destaque }]}>
+  <div class="head">
+    <span class="num">EP<strong>{num}</strong></span>
+    <div>
+      <div class="meta mono muted">
+        {dataBR(d.data)}{d.duracao && ` · ${d.duracao}`}
+        {d.exemplo && <span class="tag amber">Exemplo</span>}
+      </div>
+      <h3>{d.titulo}</h3>
+    </div>
+  </div>
+  <p class="muted">{d.descricao}</p>
+  {destaque && (
+    d.embed ? (
+      <iframe src={d.embed} title={`Player — ${d.titulo}`} loading="lazy" height="152"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    ) : (
+      <div class="player-fake mono" aria-hidden="true">
+        <span class="play">▶</span>
+        <div class="wave">{Array.from({ length: 48 }).map((_, i) => <i style={`--h:${20 + ((i * 37) % 70)}%;--d:${(i % 12) * 0.08}s`}></i>)}</div>
+        <span class="muted">player do episódio</span>
+      </div>
+    )
+  )}
+  {(d.links.spotify || d.links.apple || d.links.youtube) && (
+    <div class="links mono">
+      {d.links.spotify && <a href={d.links.spotify} target="_blank" rel="noopener">Spotify ↗</a>}
+      {d.links.apple && <a href={d.links.apple} target="_blank" rel="noopener">Apple ↗</a>}
+      {d.links.youtube && <a href={d.links.youtube} target="_blank" rel="noopener">YouTube ↗</a>}
+    </div>
+  )}
+</article>
+<style>
+  .ep { display: flex; flex-direction: column; gap: 1rem; }
+  .head { display: flex; gap: 1.1rem; align-items: center; }
+  .num { font-family: var(--font-mono); font-size: .7rem; color: var(--cyan); border: 1px solid rgba(34,230,255,.4); border-radius: 10px; padding: .6rem .7rem; text-align: center; line-height: 1.1; min-width: 64px; }
+  .num strong { display: block; font-family: var(--font-display); font-size: 1.35rem; color: var(--text); }
+  .meta { font-size: .75rem; display: flex; gap: .6rem; align-items: center; }
+  h3 { margin: .2rem 0 0; font-size: 1.1rem; }
+  p { margin: 0; font-size: .95rem; }
+  .destaque { border-color: rgba(255,42,61,.45); box-shadow: 0 0 60px -30px var(--red-glow); }
+  .destaque h3 { font-size: 1.5rem; }
+  iframe { width: 100%; border: 0; border-radius: 12px; }
+  .player-fake { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); font-size: .75rem; }
+  .play { width: 44px; height: 44px; border-radius: 50%; background: var(--red); display: grid; place-items: center; color: #fff; flex-shrink: 0; box-shadow: 0 0 20px var(--red-glow); }
+  .wave { flex: 1; display: flex; align-items: center; gap: 3px; height: 40px; }
+  .wave i { flex: 1; height: var(--h); background: var(--cyan); opacity: .6; border-radius: 2px; animation: wv 1.2s ease-in-out var(--d) infinite alternate; }
+  @keyframes wv { to { transform: scaleY(.35); opacity: .3; } }
+  .links { display: flex; gap: 1.2rem; font-size: .8rem; }
+  @media (max-width: 560px) { .player-fake > .muted { display: none; } }
+</style>

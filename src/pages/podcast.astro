@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import { SITE } from '../site';
+const eps = (await getCollection('podcast')).sort((a, b) => b.data.numero - a.data.numero);
+const [ultimo, ...anteriores] = eps;
+const p = SITE.podcast;
+---
+<Base title="Podcast" description={`${p.nome}: conversas semanais sobre inteligência artificial, trabalho, ética e regulação.`}>
+  <section class="page-hero">
+    <div class="container head">
+      <div>
+        <div class="eyebrow">podcast · semanal</div>
+        <h1>{p.nome}</h1>
+        <p>Toda semana, uma conversa sem hype sobre o que a inteligência artificial está fazendo com o trabalho, a informação e a sociedade — e o que podemos fazer a respeito.</p>
+        <div class="plataformas">
+          <span class="tag cyan">{p.frequencia}</span>
+          {p.spotify && <a class="btn ghost" href={p.spotify} target="_blank" rel="noopener">Spotify</a>}
+          {p.apple && <a class="btn ghost" href={p.apple} target="_blank" rel="noopener">Apple Podcasts</a>}
+          {p.youtube && <a class="btn ghost" href={p.youtube} target="_blank" rel="noopener">YouTube</a>}
+        </div>
+      </div>
+      <div class="onair mono" aria-hidden="true"><span class="dot"></span> ON AIR</div>
+    </div>
+  </section>
+  <section class="container">
+    {ultimo ? (
+      <>
+        <div class="eyebrow">último episódio</div>
+        <EpisodeCard ep={ultimo} destaque />
+        {anteriores.length > 0 && (
+          <>
+            <h2 class="sub">Episódios anteriores</h2>
+            <div class="grid grid-2">{anteriores.map((e) => <EpisodeCard ep={e} />)}</div>
+          </>
+        )}
+      </>
+    ) : <p class="muted">Primeiro episódio em breve.</p>}
+  </section>
+</Base>
+<style>
+  .head { display: flex; justify-content: space-between; gap: 2rem; align-items: center; }
+  .plataformas { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1.5rem; }
+  .onair { flex-shrink: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: .3em; color: var(--red); border: 2px solid var(--red); border-radius: 10px; padding: 1rem 1.6rem; display: flex; align-items: center; gap: .8rem; box-shadow: 0 0 40px -10px var(--red-glow), inset 0 0 20px -10px var(--red-glow); text-shadow: 0 0 12px var(--red); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 12px var(--red); animation: blink 1.2s steps(2) infinite; }
+  .sub { font-size: 1.4rem; margin: 3.5rem 0 1.5rem; }
+  @media (max-width: 760px) { .onair { display: none; } }
+</style>

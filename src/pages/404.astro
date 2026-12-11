@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import StopLogo from '../components/StopLogo.astro';
+import { link } from '../utils';
+---
+<Base title="Página não encontrada">
+  <section class="page-hero container nf">
+    <StopLogo size={120} pulse />
+    <h1 class="glitch" data-text="404">404</h1>
+    <p class="mono">&gt; esta página foi substituída por... nada. Nem a IA a encontrou._</p>
+    <a class="btn" href={link('/')}>Voltar ao início</a>
+  </section>
+</Base>
+<style>
+  .nf { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; min-height: 80vh; justify-content: center; }
+  .nf h1 { font-size: clamp(5rem, 15vw, 9rem); margin: 0; }
+</style>

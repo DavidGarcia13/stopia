@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const fases = [
+  {
+    id: 'f1',
+    quando: 'Primeiras 24 horas',
+    titulo: 'Respire e documente',
+    texto: 'O choque é real. Antes de qualquer decisão, garanta as provas do que aconteceu, enquanto você ainda tem acesso a elas.',
+    itens: [
+      'Peça por escrito o motivo do desligamento ou da mudança de função.',
+      'Salve e-mails, comunicados, mensagens e anúncios internos sobre a adoção da IA.',
+      'Anote datas, nomes e o que foi dito em reuniões (enquanto está fresco na memória).',
+      'Guarde holerites, contrato, carteira de trabalho digital e avaliações de desempenho.',
+      'Não assine nada às pressas — você pode pedir tempo para ler com calma.',
+    ],
+  },
+  {
+    id: 'f2',
+    quando: 'Primeira semana',
+    titulo: 'Conheça seus direitos',
+    texto: 'Ser substituído por tecnologia não elimina direitos. Na dispensa sem justa causa (CLT), em geral você tem direito a:',
+    itens: [
+      'Saldo de salário, aviso prévio (trabalhado ou indenizado), férias vencidas e proporcionais + 1/3, 13º proporcional.',
+      'Saque do FGTS e multa de 40% sobre o saldo.',
+      'Pagamento das verbas rescisórias em até 10 dias após o fim do contrato.',
+      'Seguro-desemprego: solicite entre o 7º e o 120º dia após a dispensa (gov.br ou app Carteira de Trabalho Digital).',
+      'Procure o sindicato da sua categoria — ele pode conferir os cálculos e verificar acordos coletivos sobre automação.',
+      'Se for PJ, freelancer ou terceirizado: revise o contrato (aviso, multa, exclusividade). Pode haver vínculo empregatício disfarçado.',
+    ],
+  },
+  {
+    id: 'f3',
+    quando: 'Sempre',
+    titulo: 'Cuide da sua saúde mental',
+    texto: 'Perder o trabalho para uma máquina mexe com identidade, autoestima e segurança. Pedir ajuda é parte do plano.',
+    itens: [
+      'Converse com alguém de confiança sobre o que aconteceu.',
+      'CVV — Centro de Valorização da Vida: ligue 188 (gratuito, 24h) ou acesse cvv.org.br.',
+      'Procure a Unidade Básica de Saúde ou o CAPS da sua cidade (SUS) se sentir ansiedade ou tristeza persistentes.',
+      'Mantenha uma rotina mínima: sono, alimentação, movimento.',
+    ],
+  },
+  {
+    id: 'f4',
+    quando: 'Próximas semanas',
+    titulo: 'Reposicione-se',
+    texto: 'Mapeie o que você faz que uma IA não faz bem: julgamento, empatia, negociação, contexto, responsabilidade.',
+    itens: [
+      'Liste suas habilidades humanas e conquistas concretas (números, projetos, pessoas atendidas).',
+      'Atualize currículo e LinkedIn destacando essas competências.',
+      'Busque cursos gratuitos: Escola Virtual de Governo (EV.G), SENAI, SENAC, Sebrae e universidades públicas.',
+      'Cadastre-se no SINE / Carteira de Trabalho Digital para vagas e intermediação de emprego.',
+      'Ative sua rede: ex-colegas e ex-gestores são a principal fonte de recolocação.',
+    ],
+  },
+  {
+    id: 'f5',
+    quando: 'Quando estiver pronto',
+    titulo: 'Conte sua história',
+    texto: 'Casos reais são a prova mais forte de que precisamos de regulação. Sua experiência pode ajudar a mudar as regras.',
+    itens: [
+      `Envie seu relato para ${SITE.email} (podemos manter seu anonimato).`,
+      'Registre denúncias de irregularidades no Ministério Público do Trabalho (mpt.mp.br).',
+      'Compartilhe este guia com colegas que passam pela mesma situação.',
+    ],
+  },
+];
+const total = fases.reduce((s, f) => s + f.itens.length, 0);
+---
+<Base title="Fui substituído por IA" description="Guia prático para quem perdeu o emprego ou a função para a inteligência artificial: documentação, direitos, saúde mental e recolocação.">
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow" style="color:var(--amber)">protocolo de emergência</div>
+      <h1>Fui substituído<br />por <span class="red glitch" data-text="IA">IA</span>. E agora?</h1>
+      <p>
+        Um passo a passo para as primeiras horas, dias e semanas. Marque cada item conforme avança — seu progresso fica salvo{" "}
+        <strong>apenas neste navegador</strong>.
+      </p>
+    </div>
+  </section>
+
+  <section class="container guia">
+    <aside class="progresso panel">
+      <div class="mono muted label">progresso</div>
+      <div class="pct"><span id="pct">0</span>%</div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="mono muted small"><span id="feitos">0</span> de {total} etapas</div>
+      <ol class="indice">
+        {fases.map((f, i) => <li><a href={`#${f.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {f.titulo}</a></li>)}
+      </ol>
+      <button class="reset mono" id="reset">reiniciar checklist</button>
+    </aside>
+
+    <div class="fases">
+      {fases.map((f, i) => (
+        <article id={f.id} class="card fase reveal">
+          <div class="fase-head">
+            <span class="step mono">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <span class="tag cyan">{f.quando}</span>
+              <h2>{f.titulo}</h2>
+            </div>
+          </div>
+          <p class="muted">{f.texto}</p>
+          <ul class="check">
+            {f.itens.map((item, j) => (
+              <li>
+                <label>
+                  <input type="checkbox" data-key={`${f.id}-${j}`} />
+                  <span class="box" aria-hidden="true"></span>
+                  <span class="txt">{item}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+
+      <div class="aviso panel mono">
+        ⚠ Este guia é informativo e não substitui orientação jurídica. Para o seu caso específico, consulte o sindicato da sua
+        categoria, um advogado trabalhista ou a Defensoria Pública. As regras citadas valem para contratos CLT no Brasil e podem mudar.
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const KEY = 'stopia-checklist';
+  const boxes = document.querySelectorAll<HTMLInputElement>('.check input');
+  const saved: Record<string, boolean> = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const update = () => {
+    const done = [...boxes].filter((b) => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById('pct')!.textContent = String(pct);
+    document.getElementById('feitos')!.textContent = String(done);
+    (document.getElementById('bar') as HTMLElement).style.width = pct + '%';
+  };
+  boxes.forEach((b) => {
+    b.checked = !!saved[b.dataset.key!];
+    b.addEventListener('change', () => {
+      saved[b.dataset.key!] = b.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      update();
+    });
+  });
+  document.getElementById('reset')?.addEventListener('click', () => {
+    boxes.forEach((b) => (b.checked = false));
+    localStorage.removeItem(KEY);
+    for (const k in saved) delete saved[k];
+    update();
+  });
+  update();
+</script>
+
+<style>
+  .guia { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+  .progresso { position: sticky; top: 100px; padding: 1.5rem; }
+  .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .15em; }
+  .pct { font-family: var(--font-display); font-size: 3rem; font-weight: 900; color: var(--cyan); line-height: 1.1; }
+  .bar { height: 6px; border-radius: 3px; background: var(--bg-2); overflow: hidden; margin: .6rem 0; }
+  .bar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--cyan)); transition: width .4s; box-shadow: 0 0 12px var(--cyan-glow); }
+  .small { font-size: .75rem; }
+  .indice { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .3rem; }
+  .indice a { color: var(--muted); font-size: .9rem; display: block; padding: .35rem 0; }
+  .indice a:hover { color: var(--text); text-decoration: none; }
+  .indice .mono { color: var(--red); font-size: .75rem; margin-right: .4rem; }
+  .reset { background: none; border: 1px solid var(--line); color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; padding: .5rem .8rem; border-radius: 6px; cursor: pointer; }
+  .reset:hover { color: var(--red); border-color: var(--red); }
+
+  .fases { display: grid; gap: 1.5rem; }
+  .fase { padding: clamp(1.4rem, 3vw, 2.2rem); }
+  .fase:hover { transform: none; }
+  .fase-head { display: flex; gap: 1.2rem; align-items: center; margin-bottom: 1rem; }
+  .fase-head h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); margin: .5rem 0 0; }
+  .step { font-family: var(--font-display); font-size: 2.4rem; font-weight: 900; color: transparent; -webkit-text-stroke: 1.5px var(--red); }
+  .check { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+  .check label { display: flex; gap: .9rem; align-items: flex-start; padding: .75rem .9rem; border-radius: 8px; cursor: pointer; transition: background .2s; }
+  .check label:hover { background: rgba(255,255,255,.03); }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .box { flex-shrink: 0; width: 22px; height: 22px; margin-top: .15rem; border: 1.5px solid var(--muted); border-radius: 5px; display: grid; place-items: center; transition: .2s; }
+  .check input:checked + .box { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan-glow); }
+  .check input:checked + .box::after { content: '✓'; color: var(--bg); font-weight: 900; font-size: .85rem; }
+  .check input:checked ~ .txt { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(34,230,255,.5); }
+  .check input:focus-visible + .box { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .aviso { padding: 1.2rem 1.4rem; font-size: .8rem; color: var(--amber); border-color: rgba(255,181,71,.35); line-height: 1.6; }
+
+  @media (max-width: 900px) {
+    .guia { grid-template-columns: 1fr; }
+    .progresso { position: sticky; top: 76px; z-index: 5; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 1rem; padding: .8rem 1rem; }
+    .progresso .label, .indice, .reset, .small { display: none; }
+    .pct { font-size: 1.6rem; }
+  }
+</style>
